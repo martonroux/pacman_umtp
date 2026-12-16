@@ -36,15 +36,13 @@ Les parties sauvegardées sont enregistrées dans `data/<joueur>/partie_*.npz`.
 pacman_umtp/
 ├── pacman_save.py      # jeu Mini Pac-Man avec sauvegarde des parties
 ├── requirements.txt    # dépendances Python
-├── data/               # parties enregistrées (.npz)
+├── data/               # parties enregistrées (.npz) et dataset
 ├── docs/               # cahier des charges, documents de sprint
+├── src/                # code principal
+├── utils/              # fonctions utilitaires
+├── models/             # stockage des checkpoints de modèles
 └── notebook/           # notebooks (TP, exploration)
 ```
-
-## Documentation
-
-- [Cahier des charges](docs/cahier_des_charges.md)
-- [Sprint 1 : cadrage et premières étapes](docs/sprint1_cadrage.md)
 
 ## Contribuer
 
