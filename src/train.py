@@ -16,6 +16,20 @@ from dataset import load_data
 from model import define_model
 from utils.plot import plot_confusion_matrix_simple, plot_history_simple
 
+import typer
+
+def main(
+    batch_size: int = typer.Option(
+        32, "--batch-size", "-b", min=1, help="Taille du batch"
+    ),
+    epochs: int = typer.Option(
+        5, "--epochs", "-e", min=1, help="Nombre d'epochs"
+    ),
+) -> None:
+    typer.echo(f"Entraînement avec batch_size={batch_size} sur {epochs} epochs")
+
+if __name__ == "__main__":
+    typer.run(main)
 
 models_dir = root_dir / "models"
 models_dir.mkdir(exist_ok=True)
