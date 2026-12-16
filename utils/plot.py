@@ -1,5 +1,3 @@
-"""Fonctions d'affichage et de sauvegarde des graphiques."""
-
 import matplotlib
 
 matplotlib.use("Agg")
