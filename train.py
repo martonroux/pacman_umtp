@@ -11,8 +11,8 @@ import typer
 from sklearn.dummy import DummyClassifier
 from sklearn.metrics import accuracy_score, classification_report
 
-from dataset import make_datasets
-from model import define_model
+from src.dataset import make_datasets
+from src.model import define_model
 from utils.plot import plot_confusion_matrix_simple, plot_history_simple
 
 
