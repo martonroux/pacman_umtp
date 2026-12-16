@@ -6,7 +6,7 @@ from sklearn.model_selection import GroupShuffleSplit
 
 
 def load_games(folder):
-    files = sorted(glob.glob(os.path.join(folder, "*.npz")))
+    files = sorted(glob.glob(os.path.join(folder, "**", "*.npz"), recursive=True))
     if not files:
         raise FileNotFoundError(f"No .npz files in {folder}")
     X, y, groups = [], [], []
