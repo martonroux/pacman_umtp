@@ -55,8 +55,8 @@ def make_datasets(data_dir, batch_size=64, seed=42):
     X_test, y_test = test_data['X'], test_data['y']
 
     X_train = X_train.reshape(len(X_train), -1)
-    X_val = X_val.reshape(len(X_train), -1)
-    X_test = X_test.reshape(len(X_train), -1)
+    X_val = X_val.reshape(len(X_val), -1)
+    X_test = X_test.reshape(len(X_test), -1)
 
     scaler = StandardScaler()
     X_train_fit = scaler.fit_transform(X_train).astype(np.float32)
