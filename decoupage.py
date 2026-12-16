@@ -1,7 +1,7 @@
 import os
-import sys
 import glob
 import numpy as np
+import tensorflow as tf
 from sklearn.model_selection import GroupShuffleSplit
 
 
@@ -9,6 +9,8 @@ def charger_parties(dossier):
     fichiers = sorted(glob.glob(os.path.join(dossier, "*.npz")))
     if not fichiers:
         raise FileNotFoundError(f"Aucun fichier .npz dans {dossier}")
+    if len(fichiers) < 3:
+        raise ValueError(f"{len(fichiers)} partie(s) trouvée(s) dans {dossier} : il en faut au moins 3 (train, val, test)")
     X, y, groupes = [], [], []
     for i, f in enumerate(fichiers):
         d = np.load(f, allow_pickle=False)
@@ -48,29 +50,23 @@ def verifier_decoupage(groupes, idx_train, idx_val, idx_test):
     assert len(idx_train) + len(idx_val) + len(idx_test) == len(groupes), "Des pas ont été perdus"
 
 
-def resume(groupes, fichiers, idx_train, idx_val, idx_test):
-    for nom, idx in [("train", idx_train), ("val", idx_val), ("test", idx_test)]:
-        parties = sorted(set(groupes[idx]))
-        print(f"{nom:5s} : {len(parties):2d} parties, {len(idx):5d} pas")
-        for p in parties:
-            print("        ", os.path.basename(fichiers[p]))
+def creer_datasets(X, y, idx_train, idx_val, idx_test, batch_size=64, graine=42):
+    X = X.astype("float32")
+    y = y.astype("int32")
+
+    train = tf.data.Dataset.from_tensor_slices((X[idx_train], y[idx_train]))
+    train = train.shuffle(len(idx_train), seed=graine).batch(batch_size).prefetch(tf.data.AUTOTUNE)
+
+    val = tf.data.Dataset.from_tensor_slices((X[idx_val], y[idx_val]))
+    val = val.batch(batch_size).prefetch(tf.data.AUTOTUNE)
+
+    test = tf.data.Dataset.from_tensor_slices((X[idx_test], y[idx_test]))
+    test = test.batch(batch_size).prefetch(tf.data.AUTOTUNE)
+
+    return train, val, test
 
 
-def sauvegarder(dossier_sortie, X, y, groupes, idx_train, idx_val, idx_test):
-    os.makedirs(dossier_sortie, exist_ok=True)
-    for nom, idx in [("train", idx_train), ("val", idx_val), ("test", idx_test)]:
-        np.savez_compressed(os.path.join(dossier_sortie, f"{nom}.npz"),
-                            X=X[idx], y=y[idx], groupes=groupes[idx])
-
-
-if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        print("Usage : python decoupage.py dossier_parties [dossier_sortie]")
-        sys.exit(1)
-    dossier = sys.argv[1]
-    sortie = sys.argv[2] if len(sys.argv) > 2 else "donnees_decoupees"
+def preparer_donnees(dossier, batch_size=64, graine=42):
     X, y, groupes, fichiers = charger_parties(dossier)
-    idx_train, idx_val, idx_test = decouper_par_partie(groupes)
-    resume(groupes, fichiers, idx_train, idx_val, idx_test)
-    sauvegarder(sortie, X, y, groupes, idx_train, idx_val, idx_test)
-    print(f"OK : aucune partie dans deux ensembles. Fichiers écrits dans {sortie}/")
+    idx_train, idx_val, idx_test = decouper_par_partie(groupes, graine=graine)
+    return creer_datasets(X, y, idx_train, idx_val, idx_test, batch_size, graine)
