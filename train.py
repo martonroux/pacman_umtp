@@ -6,6 +6,9 @@ if str(root_dir) not in sys.path:
     sys.path.insert(0, str(root_dir))
 
 import joblib
+import matplotlib
+
+matplotlib.use("Agg")  # Script en ligne de commande : on sauvegarde les figures sans les afficher
 import numpy as np
 import typer
 from sklearn.dummy import DummyClassifier
