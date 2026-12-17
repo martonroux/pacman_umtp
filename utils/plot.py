@@ -3,7 +3,7 @@ import numpy as np
 from sklearn.metrics import confusion_matrix
 
 
-def plot_history_simple(history, output_path):
+def plot_history_simple(history, output_path: None | str = None):
     hist = history.history
     fig, axes = plt.subplots(1, 2, figsize=(10, 4))
 
@@ -20,7 +20,10 @@ def plot_history_simple(history, output_path):
     axes[1].legend()
 
     plt.tight_layout()
-    fig.savefig(output_path, dpi=150)
+    if output_path:
+        fig.savefig(output_path, dpi=150)
+    else:
+        plt.show(fig)
     plt.close(fig)
 
 
